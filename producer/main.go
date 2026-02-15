@@ -2,6 +2,7 @@ package main
 
 import (
 	"app/pkg"
+	"bytes"
 	"cmp"
 	"flag"
 
@@ -20,6 +21,11 @@ func main() {
 	err = producer.Ping()
 	pkg.PanicOrSkip(err)
 
-	err = producer.Publish(cmp.Or(*flagTopic, ""), []byte(cmp.Or(*flagBody, "")))
+	topic := cmp.Or(*flagTopic, "")
+
+	body := []byte(cmp.Or(*flagBody, ""))
+	bodyS := bytes.Split(body, []byte(", "))
+
+	err = producer.MultiPublish(topic, bodyS)
 	pkg.PanicOrSkip(err)
 }
