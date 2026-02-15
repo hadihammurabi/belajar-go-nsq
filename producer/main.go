@@ -4,6 +4,7 @@ import (
 	"app/pkg"
 	"cmp"
 	"flag"
+	"time"
 
 	"github.com/nsqio/go-nsq"
 )
@@ -20,6 +21,9 @@ func main() {
 	err = producer.Ping()
 	pkg.PanicOrSkip(err)
 
-	err = producer.Publish(cmp.Or(*flagTopic, ""), []byte(cmp.Or(*flagBody, "")))
+	topic := cmp.Or(*flagTopic, "")
+	body := []byte(cmp.Or(*flagBody, ""))
+	duration := 5 * time.Second
+	err = producer.DeferredPublish(topic, duration, body)
 	pkg.PanicOrSkip(err)
 }
